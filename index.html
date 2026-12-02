@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1f4e79">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADAAQMAAABoEv5EAAAABlBMVEX///8fTnkFm5wgAAAApUlEQVR42u2XvQ2DMBCFbUBpswIjsAFslozGKC4ZgIIGPwqL8Ozw1xGRdw3SfTrfnfiaszDrkRkBgZsBAwDwnKkBAAEMDJ4AgPBUx6CnHo6BJ9BGXal5PM9r6bG1R1LRHm/u45yTDFeDHJ9wvzxuET6j1R+UJbJElsgSWSJLZMm/WJLQ8rgiGak5cX+8v1PZUjyHpXHLlQ32L5YHgyo8qFNf4G5gAr9tfdtZfK04AAAAAElFTkSuQmCC">
+<title>دفتر الإيرادات</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#eef1f5;color:#111;font-size:17px;padding-bottom:70px}
+header{background:#1f4e79;color:#fff;padding:10px 14px;font-size:19px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+#tabs{position:fixed;bottom:0;right:0;left:0;display:flex;background:#fff;border-top:1px solid #999;z-index:5}
+#tabs button{flex:1;padding:10px 2px;border:0;background:none;font:inherit;font-size:14px;color:#444}
+#tabs button.on{color:#1f4e79;font-weight:bold;border-top:3px solid #1f4e79;background:#e8eef5}
+main{padding:10px;max-width:760px;margin:auto}
+.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0003}
+label{display:block;margin:8px 0 2px;font-size:14px;color:#333}
+input,select{width:100%;padding:10px;font-size:18px;font-family:inherit;border:1px solid #888;border-radius:8px;background:#fff}
+input[readonly]{background:#eef}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{padding:12px 14px;font:inherit;font-size:16px;border:0;border-radius:8px;background:#1f4e79;color:#fff;margin:6px 0 0 6px;cursor:pointer}
+.btn.s{background:#6b7280}.btn.d{background:#b00020}.btn.ok{background:#1b7f3b}.btn.sm{padding:6px 10px;font-size:14px;margin:2px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{padding:10px 2px;font:inherit;font-size:14px;border:2px solid #1f4e79;background:#fff;border-radius:8px;color:#1f4e79}
+.seg button.on{background:#1f4e79;color:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;margin:6px 0}
+th,td{border:1px solid #888;padding:5px 3px;text-align:center;font-size:14px}
+th{background:#dde5ee}
+tr.t td{font-weight:bold;background:#eef3f8}
+.big{font-size:22px;font-weight:bold;color:#1f4e79}
+.warn{background:#fff3cd;border:1px solid #e0c36a;padding:8px;border-radius:8px;font-size:14px;margin:8px 0}
+.err{background:#fde2e2;border-color:#d66}
+.okm{background:#d9f2df;border-color:#7c9}
+.hide{display:none!important}
+.nav{display:flex;gap:6px;align-items:center}
+.nav input{flex:1}
+.nav button{padding:10px 14px;font:inherit;border:1px solid #888;border-radius:8px;background:#fff;font-size:18px}
+.ph{background:#fff2cc}
+h3{margin:4px 0 2px;font-size:17px}
+.tw{overflow-x:auto}
+#printArea{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:#fff;font-size:12pt;padding:0}
+ header,#tabs,main{display:none!important}
+ #printArea{display:block!important;width:100%}
+ #printArea h2{text-align:center;margin:0 0 4px}
+ #printArea table{width:100%;table-layout:fixed;word-wrap:break-word;margin:6px 0 12px}
+ #printArea tr{page-break-inside:avoid}
+ th,td{font-size:11pt;padding:4px 3px}
+}
+</style>
+</head>
+<body>
+<header><span>دفتر الإيرادات</span><span id="sync" style="font-size:12px"></span></header>
+<main>
+<div id="alerts"></div>
+
+<section id="v_day">
+ <div class="card">
+  <label>التاريخ</label>
+  <div class="nav"><button data-act="prevDay">‹</button><input type="date" id="dDate"><button data-act="nextDay">›</button></div>
+  <div id="dDayName" style="margin-top:4px;color:#555"></div>
+ </div>
+ <div class="card">
+  <h3>إدخال جديد</h3>
+  <div class="seg" id="bookSeg"></div>
+  <div id="itemWrap" class="hide"><label>الصنف</label><select id="fItem"></select></div>
+  <div class="g2">
+   <div><label>من رقم</label><input id="fFrom" inputmode="numeric"></div>
+   <div><label>إلى رقم</label><input id="fTo" inputmode="numeric"></div>
+  </div>
+  <div class="g2">
+   <div><label>العدد</label><input id="fQty" inputmode="decimal"></div>
+   <div><label>× السعر</label><input id="fPrice" inputmode="decimal"></div>
+  </div>
+  <label>= الإجمالي</label><input id="fTotal" readonly>
+  <label>ملاحظات (اختياري)</label><input id="fNote">
+  <button class="btn" data-act="save" id="saveBtn">حفظ</button>
+  <button class="btn s" data-act="clearForm">مسح الخانات</button>
+  <div id="msg" class="warn hide"></div>
+ </div>
+ <div class="card">
+  <div>إجمالي اليوم: <span class="big" id="dayTotal">٠</span></div>
+  <div id="dayList"></div>
+  <button class="btn ok" data-act="printDay">طباعة كشف هذا اليوم (A4)</button>
+ </div>
+</section>
+
+<section id="v_rep" class="hide">
+ <div class="card">
+  <h3>تقرير لأي فترة</h3>
+  <div class="g2">
+   <div><label>من تاريخ</label><input type="date" id="rFrom"></div>
+   <div><label>إلى تاريخ</label><input type="date" id="rTo"></div>
+  </div>
+  <div>
+   <button class="btn sm s" data-act="qr" data-q="today">اليوم</button>
+   <button class="btn sm s" data-act="qr" data-q="7">آخر ٧ أيام</button>
+   <button class="btn sm s" data-act="qr" data-q="month">هذا الشهر</button>
+   <button class="btn sm s" data-act="qr" data-q="pmonth">الشهر الماضي</button>
+   <button class="btn sm s" data-act="qr" data-q="year">هذه السنة</button>
+  </div>
+  <label>الدفتر</label><select id="rBook"></select>
+  <div id="repOut"></div>
+  <button class="btn ok" data-act="printRep">طباعة التقرير (A4)</button>
+ </div>
+</section>
+
+<section id="v_set" class="hide">
+ <div class="card">
+  <h3>الأصناف (دفتر المتنوع)</h3>
+  <p class="warn">يمكنك إضافة أي صنف أو اختبار جديد في أي وقت بزر "إضافة صنف جديد" ثم حفظ. الخانة الصفراء اسم مؤقت يحتاج تأكيدًا. تغيير اسم صنف يغيّره في السجلات القديمة أيضًا.</p>
+  <div id="itemsEd"></div>
+  <button class="btn s" data-act="addItem">+ إضافة صنف جديد</button>
+  <button class="btn" data-act="saveSettings">حفظ الأصناف والأسماء</button>
+ </div>
+ <div class="card">
+  <h3>أسماء الدفاتر</h3>
+  <div id="booksEd"></div>
+ </div>
+</section>
+
+<section id="v_bk" class="hide">
+ <div class="card">
+  <p>بياناتك محفوظة على هذا الجهاز فقط وتعمل بدون إنترنت. <b>خذ نسخة احتياطية كل أسبوع</b> وأرسلها لنفسك على واتساب أو خزّنها على الكمبيوتر.</p>
+  <div id="bkInfo" class="warn"></div>
+  <button class="btn ok" data-act="expJSON">حفظ نسخة احتياطية (كل البيانات)</button>
+  <button class="btn s" data-act="expCSV">تصدير إلى Excel (CSV)</button>
+  <label>استرجاع من نسخة احتياطية</label>
+  <input type="file" id="imp" accept=".json,application/json">
+ </div>
+ <div class="card">
+  <h3>المحذوفات (يمكن استرجاعها)</h3>
+  <div id="trashList"></div>
+ </div>
+ <div class="card">
+  <h3>حماية البيانات</h3>
+  <ul style="padding-right:20px;font-size:15px;line-height:1.7">
+   <li>كل إدخال يُحفظ فورًا في مكانين على الجهاز.</li>
+   <li>الحذف ينقل السجل إلى المحذوفات ولا يمحوه.</li>
+   <li>التطبيق ينبّهك إن مرّ أكثر من ٧ أيام بلا نسخة احتياطية.</li>
+   <li>قبل أي استرجاع يحفظ التطبيق نسخة من بياناتك الحالية تلقائيًا.</li>
+   <li>مسح بيانات المتصفح أو التطبيق يمحو البيانات، فاحتفظ بنسخة احتياطية خارج الهاتف.</li>
+  </ul>
+  <div id="persistInfo" style="font-size:14px"></div>
+ </div>
+</section>
+</main>
+<nav id="tabs">
+ <button data-tab="day" class="on">اليوم</button>
+ <button data-tab="rep">التقارير</button>
+ <button data-tab="set">الأصناف</button>
+ <button data-tab="bk">النسخ الاحتياطي</button>
+</nav>
+<div id="printArea"></div>
+
+<script>
+"use strict";
+var KEY='daftar2_v1', PREV='daftar2_prev', BKD='daftar2_lastbackup', IDB='daftar2';
+var BOOKS=['z','m','t','e'];
+var S={entries:[],trash:[],items:[],defp:{},names:{z:'الدفتر الأول: دفتر الزواج',m:'الدفتر الثاني: دفتر متنوع',t:'الدفتر الثالث (اكتب العنوان من تبويب الأصناف)',e:'الدفتر الرابع: دفتر اقتصادي'},ph:{}};
+var curBook='z', editId=null;
+var AR='٠١٢٣٤٥٦٧٨٩', WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function $(i){return document.getElementById(i)}
+function toEn(s){return String(s==null?'':s).replace(/[٠-٩]/g,function(d){return AR.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/٫/g,'.').replace(/٬/g,'').replace(/،/g,'.')}
+function toAr(s){return String(s).replace(/[0-9]/g,function(d){return AR[d]})}
+function num(s){var v=parseFloat(toEn(s).trim());return isNaN(v)?null:v}
+function fmt(n){var r=Math.round(n*100)/100;return toAr(r.toLocaleString('en-US',{maximumFractionDigits:2}).replace(/,/g,'٬')).replace(/\./g,'٫')}
+function fmtD(d){return toAr(d.split('-').reverse().join('/'))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pad(n){return ('0'+n).slice(-2)}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayS(){return iso(new Date())}
+function parseD(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(s,n){var d=parseD(s);d.setDate(d.getDate()+n);return iso(d)}
+function dayName(s){return WD[parseD(s).getDay()]}
+function tot(e){return e.qty*e.price}
+function bname(b){return S.names[b]}
+/* storage: localStorage + IndexedDB mirror */
+function idbPut(json){try{var r=indexedDB.open(IDB,1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};r.onsuccess=function(){try{var tx=r.result.transaction('k','readwrite');tx.objectStore('k').put(json,'state')}catch(e){}}}catch(e){}}
+function idbGet(cb){try{var r=indexedDB.open(IDB,1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};r.onsuccess=function(){try{var q=r.result.transaction('k').objectStore('k').get('state');q.onsuccess=function(){cb(q.result)};q.onerror=function(){cb(null)}}catch(e){cb(null)}};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
+var saveOk=true;
+function persist(){var j=JSON.stringify(S);try{localStorage.setItem(KEY,j);saveOk=true}catch(e){saveOk=false}idbPut(j);$('sync').textContent=saveOk?'✓ محفوظ':'⚠ لم يُحفظ'}
+function adopt(o){S.entries=o.entries||[];S.trash=o.trash||[];S.items=o.items||S.items;S.defp=o.defp||{};S.names=Object.assign(S.names,o.names||{});S.ph=o.ph||{}}
+function defaults(){S.items=['طباعة شهادات فحص الزواج','السونار','اختبار الحمل','أسنان','هيموجلوبين','أنيميا للكبار','بطاقة طفل','بطاقة امرأة','تحليل براز','تحليل بول'];S.ph={};S.ph.t=1}
+function init(){
+ defaults();var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+ if(raw){try{adopt(JSON.parse(raw))}catch(e){}start();return}
+ start();
+ idbGet(function(j){if(j&&!S.entries.length){try{var o=JSON.parse(j);if(o.entries&&o.entries.length){adopt(o);persist();buildSel();buildSettings();renderAll();setMsg('تم استرجاع بياناتك من النسخة الداخلية الاحتياطية',true)}}catch(e){}}})}
+function start(){
+ $('dDate').value=todayS();var d=new Date();$('rFrom').value=iso(new Date(d.getFullYear(),d.getMonth(),1));$('rTo').value=todayS();
+ buildSeg();buildSel();buildSettings();prefill();renderAll();
+ if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(function(p){$('persistInfo').textContent=p?'تخزين دائم: مفعّل':'تخزين دائم: غير مضمون، فاعتمد على النسخ الاحتياطية'})}
+ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}}
+/* UI building */
+function buildSeg(){$('bookSeg').innerHTML=BOOKS.map(function(b){return '<button data-act="book" data-b="'+b+'" class="'+(b===curBook?'on':'')+'">'+({z:'الزواج',m:'المتنوع',t:'الثالث',e:'اقتصادي'})[b]+'</button>'}).join('');
+ $('itemWrap').classList.toggle('hide',curBook!=='m')}
+function buildSel(){var cur=$('fItem').value;$('fItem').innerHTML=S.items.filter(function(x){return x}).map(function(x){return '<option>'+esc(x)+'</option>'}).join('');if(cur)$('fItem').value=cur;
+ $('rBook').innerHTML='<option value="all">كل الدفاتر</option>'+BOOKS.map(function(b){return '<option value="'+b+'">'+esc(bname(b))+'</option>'}).join('')}
+function itemRow(x,i,isNew){return '<div class="g2 irow"><div><label>صنف '+toAr(i+1)+'</label><input data-i="'+i+'" class="itn'+(S.ph[x]?' ph':'')+'" value="'+esc(x)+'"></div><div><label>السعر الافتراضي (اختياري)</label><input inputmode="decimal" data-ip="'+i+'" class="itp" value="'+esc(S.defp[x]==null?'':S.defp[x])+'"></div></div>'}
+function buildSettings(){
+ var h=S.items.map(function(x,i){return itemRow(x,i)}).join('');
+ $('itemsEd').innerHTML=h;
+ $('booksEd').innerHTML=BOOKS.map(function(b){return '<label>'+({z:'١',m:'٢',t:'٣',e:'٤'})[b]+'</label><input data-bn="'+b+'" value="'+esc(bname(b))+'">'}).join('')+'<button class="btn" data-act="saveSettings">حفظ</button>'}
+function addItemRow(){var n=document.querySelectorAll('.irow').length;var d=document.createElement('div');d.innerHTML=itemRow('',n);$('itemsEd').appendChild(d.firstChild);var ins=document.querySelectorAll('.itn');ins[ins.length-1].focus()}
+function saveSettings(){
+ var oldItems=S.items.slice(),newItems=[],defpIn={},ph={};
+ var rows=document.querySelectorAll('.itn'),pr=document.querySelectorAll('.itp');
+ for(var k=0;k<rows.length;k++){var i=+rows[k].dataset.i,nv=rows[k].value.trim(),old=oldItems[i];
+  if(old!==undefined&&!nv){var used=S.entries.some(function(e){return e.book==='m'&&e.item===old});if(used){alert('لا يمكن حذف الصنف "'+old+'" لأنه مستخدم في سجلات. غيّر اسمه بدل حذفه.');return}continue}
+  if(!nv)continue;
+  if(old!==undefined&&nv!==old){S.entries.forEach(function(e){if(e.book==='m'&&e.item===old)e.item=nv});S.trash.forEach(function(e){if(e.book==='m'&&e.item===old)e.item=nv})}
+  else if(old!==undefined&&S.ph[old])ph[nv]=1;
+  newItems.push(nv);var pv=num(pr[k].value);if(pv!=null)defpIn[nv]=pv}
+ var dup={};for(var j=0;j<newItems.length;j++){if(dup[newItems[j]]){alert('اسم مكرر: '+newItems[j]);return}dup[newItems[j]]=1}
+ S.items=newItems;S.ph=Object.assign(ph,{t:S.ph.t});S.defp=defpIn;
+ document.querySelectorAll('[data-bn]').forEach(function(inp){var v=inp.value.trim();if(v){if(inp.dataset.bn==='t'&&v!==S.names.t)S.ph.t=0;S.names[inp.dataset.bn]=v}});
+ persist();buildSel();buildSettings();renderAll();alert('تم الحفظ')}
+function setMsg(t,ok){var m=$('msg');m.textContent=t;m.className='warn'+(ok?' okm':'');}
+function clearMsg(){$('msg').className='warn hide'}
+function lastEntry(b,date){var l=S.entries.filter(function(e){return e.book===b});if(date){var s=l.filter(function(e){return e.date===date});if(s.length)return s[s.length-1]}return l.length?l[l.length-1]:null}
+function prefill(){
+ clearMsg();var b=curBook,date=$('dDate').value,le=lastEntry(b,null);
+ if(b==='m'){var def=S.defp[$('fItem').value];$('fPrice').value=def!=null?def:'';var sm=lastEntry('m',date);$('fFrom').value=sm?sm.from:'';$('fTo').value=sm?sm.to:''}
+ else{$('fPrice').value=le?le.price:'';$('fFrom').value=le&&le.to?String(parseInt(le.to,10)+1):'';$('fTo').value=''}
+ $('fQty').value='';$('fTotal').value='';$('fNote').value=''}
+function calc(){var q=num($('fQty').value),p=num($('fPrice').value);$('fTotal').value=(q!=null&&p!=null)?fmt(q*p):''}
+function autoQty(){if(curBook==='m')return;var f=toEn($('fFrom').value).trim(),t=toEn($('fTo').value).trim();if(/^\d+$/.test(f)&&/^\d+$/.test(t)&&!$('fQty').value){var n=parseInt(t,10)-parseInt(f,10)+1;if(n>0){$('fQty').value=n;calc()}}}
+function overlaps(b,f,t,skipId,date){
+ if(!f||!t||b==='m')return null;var a=parseInt(f,10),z=parseInt(t,10);
+ var hit=S.entries.filter(function(e){return e.book===b&&e.id!==skipId&&e.from&&e.to&&!(z<parseInt(e.from,10)||a>parseInt(e.to,10))})[0];return hit||null}
+function save(force){
+ var date=$('dDate').value,b=curBook,q=num($('fQty').value),p=num($('fPrice').value),f=toEn($('fFrom').value).trim(),t=toEn($('fTo').value).trim();
+ var item=b==='m'?$('fItem').value:'';
+ if(!date)return setMsg('اختر التاريخ');
+ if(b==='m'&&!item)return setMsg('اختر الصنف');
+ if(q==null||q<0)return setMsg('اكتب العدد بشكل صحيح');
+ if(p==null||p<0)return setMsg('اكتب السعر بشكل صحيح');
+ if((f&&!/^\d+$/.test(f))||(t&&!/^\d+$/.test(t)))return setMsg('أرقام "من" و"إلى" يجب أن تكون أرقامًا فقط');
+ if(f&&t&&parseInt(t,10)<parseInt(f,10))return setMsg('رقم "إلى" أصغر من رقم "من"، راجعهما');
+ if(!force){
+  if(b!=='m'&&f&&t&&q!==parseInt(t,10)-parseInt(f,10)+1){return confirmSave('العدد ('+toAr(q)+') لا يساوي عدد الأرقام من '+toAr(f)+' إلى '+toAr(t)+' ('+toAr(parseInt(t,10)-parseInt(f,10)+1)+'). هل تريد الحفظ كما هو؟')}
+  var o=overlaps(b,f,t,editId,date);if(o)return confirmSave('الأرقام من '+toAr(f)+' إلى '+toAr(t)+' تتداخل مع سجل سابق بتاريخ '+fmtD(o.date)+' ('+toAr(o.from)+' إلى '+toAr(o.to)+'). هل تريد الحفظ؟')}
+ var e={id:editId||('e'+Date.now()+Math.floor(Math.random()*1000)),date:date,book:b,item:item,from:f,to:t,qty:q,price:p,note:$('fNote').value.trim()};
+ if(editId)S.entries=S.entries.map(function(x){return x.id===editId?e:x});else S.entries.push(e);
+ var was=!!editId;editId=null;$('saveBtn').textContent='حفظ';persist();prefill();setMsg(was?'تم تعديل الإدخال':'تم الحفظ',true);renderAll()}
+var pendingConfirm=false;
+function confirmSave(t){if(confirm(t))save(true)}
+function del(id){var e=S.entries.filter(function(x){return x.id===id})[0];if(!e)return;if(!confirm('حذف هذا الإدخال؟ (يبقى في المحذوفات ويمكن استرجاعه)'))return;S.entries=S.entries.filter(function(x){return x.id!==id});e.deletedAt=new Date().toISOString();S.trash.push(e);persist();renderAll()}
+function restore(id){var e=S.trash.filter(function(x){return x.id===id})[0];if(!e)return;S.trash=S.trash.filter(function(x){return x.id!==id});delete e.deletedAt;S.entries.push(e);persist();renderAll()}
+function edit(id){var e=S.entries.filter(function(x){return x.id===id})[0];if(!e)return;editId=id;curBook=e.book;$('dDate').value=e.date;buildSeg();$('fItem').value=e.item;$('fFrom').value=e.from;$('fTo').value=e.to;$('fQty').value=e.qty;$('fPrice').value=e.price;$('fNote').value=e.note;calc();$('saveBtn').textContent='حفظ التعديل';tab('day');window.scrollTo(0,0);renderAll()}
+/* tables */
+function sorted(l){return l.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:BOOKS.indexOf(a.book)-BOOKS.indexOf(b.book)})}
+function tableDay(date,actions){
+ var l=S.entries.filter(function(e){return e.date===date}),h='',g=0;
+ BOOKS.forEach(function(b){var bl=l.filter(function(e){return e.book===b});if(!bl.length)return;var s=0,c=0;
+  h+='<h3>'+esc(bname(b))+'</h3><table><tr><th>م</th>'+(b==='m'?'<th>الصنف</th>':'')+'<th>من</th><th>إلى</th><th>العدد</th><th>السعر</th><th>الإجمالي</th>'+(actions?'<th></th>':'')+'</tr>';
+  bl.forEach(function(e,i){s+=tot(e);c+=e.qty;h+='<tr><td>'+toAr(i+1)+'</td>'+(b==='m'?'<td>'+esc(e.item)+'</td>':'')+'<td>'+toAr(esc(e.from))+'</td><td>'+toAr(esc(e.to))+'</td><td>'+fmt(e.qty)+'</td><td>'+fmt(e.price)+'</td><td>'+fmt(tot(e))+'</td>'+(actions?'<td><button class="btn sm" data-act="edit" data-id="'+e.id+'">تعديل</button><button class="btn sm d" data-act="del" data-id="'+e.id+'">حذف</button></td>':'')+'</tr>'});
+  h+='<tr class="t"><td colspan="'+(b==='m'?4:3)+'">إجمالي الدفتر</td><td>'+fmt(c)+'</td><td></td><td>'+fmt(s)+'</td>'+(actions?'<td></td>':'')+'</tr></table>';g+=s});
+ return {html:h,sum:g,empty:!l.length}}
+function renderDay(){var d=$('dDate').value;$('dDayName').textContent=d?dayName(d)+'  '+fmtD(d):'';var r=tableDay(d,true);$('dayTotal').textContent=fmt(r.sum);$('dayList').innerHTML=r.empty?'<p>لا توجد إدخالات في هذا اليوم.</p>':r.html}
+function repData(){
+ var f=$('rFrom').value,t=$('rTo').value,bk=$('rBook').value;
+ var l=S.entries.filter(function(e){return e.date>=f&&e.date<=t&&(bk==='all'||e.book===bk)});
+ var per={},items={},days={};
+ l.forEach(function(e){var p=per[e.book]||(per[e.book]={c:0,s:0,n:0});p.c+=e.qty;p.s+=tot(e);p.n++;
+  if(e.book==='m'){var it=items[e.item]||(items[e.item]={c:0,s:0});it.c+=e.qty;it.s+=tot(e)}
+  var dd=days[e.date]||(days[e.date]={c:0,s:0});dd.c+=e.qty;dd.s+=tot(e)});
+ return {f:f,t:t,bk:bk,per:per,items:items,days:days,l:l}}
+function repHtml(R){
+ var n=Math.round((parseD(R.t)-parseD(R.f))/86400000)+1,h='<p>الفترة: من '+fmtD(R.f)+' إلى '+fmtD(R.t)+' ('+toAr(n)+' يومًا)'+(R.bk==='all'?'':' - '+esc(bname(R.bk)))+'</p>';
+ var gs=0;h+='<h3>حسب الدفتر</h3><table><tr><th>الدفتر</th><th>العدد</th><th>الإجمالي</th></tr>';
+ BOOKS.forEach(function(b){var p=R.per[b];if(R.bk!=='all'&&R.bk!==b)return;gs+=p?p.s:0;h+='<tr><td>'+esc(bname(b))+'</td><td>'+fmt(p?p.c:0)+'</td><td>'+fmt(p?p.s:0)+'</td></tr>'});
+ h+='<tr class="t"><td colspan="2">الإجمالي</td><td>'+fmt(gs)+'</td></tr></table>';
+ if(R.bk==='all'||R.bk==='m'){var ks=S.items.filter(function(x){return R.items[x]}).concat(Object.keys(R.items).filter(function(x){return S.items.indexOf(x)<0}));
+  h+='<h3>دفتر المتنوع حسب الصنف</h3>';
+  if(ks.length){var c=0,s=0;h+='<table><tr><th>الصنف</th><th>العدد</th><th>الإجمالي</th></tr>';ks.forEach(function(k){c+=R.items[k].c;s+=R.items[k].s;h+='<tr><td>'+esc(k)+'</td><td>'+fmt(R.items[k].c)+'</td><td>'+fmt(R.items[k].s)+'</td></tr>'});h+='<tr class="t"><td>المجموع</td><td>'+fmt(c)+'</td><td>'+fmt(s)+'</td></tr></table>'}else h+='<p>لا توجد أصناف في هذه الفترة.</p>'}
+ var dk=Object.keys(R.days).sort();h+='<h3>حسب اليوم</h3>';
+ if(dk.length){h+='<table><tr><th>التاريخ</th><th>اليوم</th><th>العدد</th><th>الإجمالي</th></tr>';dk.forEach(function(k){h+='<tr><td>'+fmtD(k)+'</td><td>'+dayName(k)+'</td><td>'+fmt(R.days[k].c)+'</td><td>'+fmt(R.days[k].s)+'</td></tr>'});h+='</table>'}else h+='<p>لا توجد إدخالات.</p>';
+ return h}
+function renderRep(){var R=repData();if(!R.f||!R.t||R.f>R.t){$('repOut').innerHTML='<p class="warn">اختر فترة صحيحة (من قبل إلى).</p>';return}$('repOut').innerHTML=repHtml(R)}
+function qr(q){var d=new Date(),t=todayS();if(q==='today'){$('rFrom').value=t;$('rTo').value=t}
+ if(q==='7'){$('rFrom').value=addDays(t,-6);$('rTo').value=t}
+ if(q==='month'){$('rFrom').value=iso(new Date(d.getFullYear(),d.getMonth(),1));$('rTo').value=iso(new Date(d.getFullYear(),d.getMonth()+1,0))}
+ if(q==='pmonth'){$('rFrom').value=iso(new Date(d.getFullYear(),d.getMonth()-1,1));$('rTo').value=iso(new Date(d.getFullYear(),d.getMonth(),0))}
+ if(q==='year'){$('rFrom').value=d.getFullYear()+'-01-01';$('rTo').value=d.getFullYear()+'-12-31'}
+ renderRep()}
+function renderBk(){
+ var l=localStorage.getItem(BKD),days=l?Math.round((parseD(todayS())-parseD(l))/86400000):null;
+ $('bkInfo').innerHTML='عدد السجلات: <b>'+toAr(S.entries.length)+'</b><br>'+(l?'آخر نسخة احتياطية: '+fmtD(l)+' (قبل '+toAr(days)+' يومًا)':'لم تُؤخذ نسخة احتياطية بعد');
+ $('trashList').innerHTML=S.trash.length?'<table><tr><th>التاريخ</th><th>الدفتر</th><th>العدد</th><th>الإجمالي</th><th></th></tr>'+S.trash.slice(-30).reverse().map(function(e){return '<tr><td>'+fmtD(e.date)+'</td><td>'+esc(bname(e.book))+(e.item?' / '+esc(e.item):'')+'</td><td>'+fmt(e.qty)+'</td><td>'+fmt(tot(e))+'</td><td><button class="btn sm ok" data-act="restore" data-id="'+e.id+'">استرجاع</button></td></tr>'}).join('')+'</table>':'<p>لا توجد سجلات محذوفة.</p>'}
+function renderAlerts(){
+ var a='',l=localStorage.getItem(BKD),days=l?Math.round((parseD(todayS())-parseD(l))/86400000):null;
+ if(!saveOk)a+='<div class="warn err">تعذّر الحفظ على الجهاز! خذ نسخة احتياطية فورًا من تبويب النسخ الاحتياطي.</div>';
+ if(S.entries.length&&(days==null||days>7))a+='<div class="warn">'+(days==null?'لم تأخذ نسخة احتياطية بعد.':'مرّ '+toAr(days)+' يومًا على آخر نسخة احتياطية.')+' <button class="btn sm" data-tab="bk" data-act="goBk">خذ نسخة الآن</button></div>';
+ $('alerts').innerHTML=a}
+function renderAll(){renderDay();renderRep();renderBk();renderAlerts()}
+function tab(t){document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});['day','rep','set','bk'].forEach(function(x){$('v_'+x).classList.toggle('hide',x!==t)});if(t==='bk')renderBk();if(t==='rep')renderRep();window.scrollTo(0,0)}
+/* print */
+function doPrint(h){$('printArea').innerHTML=h;if(window.Android&&Android.printPage){Android.printPage()}else window.print()}
+function printDay(){var d=$('dDate').value,r=tableDay(d,false);doPrint('<h2>كشف إيرادات يوم '+dayName(d)+' '+fmtD(d)+'</h2>'+(r.empty?'<p style="text-align:center">لا توجد إدخالات.</p>':r.html+'<h3>إجمالي اليوم (كل الدفاتر): '+fmt(r.sum)+'</h3>'))}
+function printRep(){var R=repData();if(!R.f||R.f>R.t)return alert('اختر فترة صحيحة');doPrint('<h2>تقرير إيرادات</h2>'+repHtml(R))}
+/* backup */
+function download(name,text,type){if(window.Android&&Android.saveFile){Android.saveFile(name,text);return}var b=new Blob([text],{type:type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a)},800)}
+function expJSON(){download('نسخة-دفتر-الإيرادات-'+todayS()+'.json',JSON.stringify({app:'daftar2',v:1,exported:new Date().toISOString(),data:S}),'application/json');localStorage.setItem(BKD,todayS());renderAll()}
+function expCSV(){var L=['التاريخ,اليوم,الدفتر,الصنف,من رقم,إلى رقم,العدد,السعر,الإجمالي,ملاحظات'];sorted(S.entries).forEach(function(e){L.push([e.date,dayName(e.date),bname(e.book),e.item,e.from,e.to,e.qty,e.price,tot(e),e.note].map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(','))});download('دفتر-الإيرادات-'+todayS()+'.csv','\ufeff'+L.join('\r\n'),'text/csv;charset=utf-8')}
+function impJSON(ev){var f=ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),d=o.data;if(!d||!Array.isArray(d.entries))throw 0;
+ if(!confirm('سيتم استبدال البيانات الحالية ('+toAr(S.entries.length)+' سجل) بالنسخة ('+toAr(d.entries.length)+' سجل). تُحفظ نسخة من الحالية تلقائيًا قبل الاستبدال. متابعة؟'))return;
+ try{localStorage.setItem(PREV,JSON.stringify(S))}catch(e){}
+ adopt(d);persist();buildSel();buildSettings();renderAll();alert('تم الاسترجاع: '+toAr(d.entries.length)+' سجل')}catch(e){alert('الملف غير صالح')}};r.readAsText(f);ev.target.value=''}
+/* events */
+document.addEventListener('click',function(ev){var t=ev.target.closest('[data-act],[data-tab]');if(!t)return;var a=t.dataset.act;
+ if(t.dataset.tab&&!a){tab(t.dataset.tab);return}
+ if(a==='goBk'){tab('bk');return}
+ if(a==='book'){curBook=t.dataset.b;editId=null;$('saveBtn').textContent='حفظ';buildSeg();prefill()}
+ else if(a==='save')save();
+ else if(a==='clearForm'){editId=null;$('saveBtn').textContent='حفظ';prefill()}
+ else if(a==='prevDay'){$('dDate').value=addDays($('dDate').value||todayS(),-1);renderDay();prefill()}
+ else if(a==='nextDay'){$('dDate').value=addDays($('dDate').value||todayS(),1);renderDay();prefill()}
+ else if(a==='edit')edit(t.dataset.id);else if(a==='del')del(t.dataset.id);else if(a==='restore')restore(t.dataset.id);
+ else if(a==='printDay')printDay();else if(a==='printRep')printRep();else if(a==='qr')qr(t.dataset.q);
+ else if(a==='saveSettings')saveSettings();else if(a==='addItem')addItemRow();else if(a==='expJSON')expJSON();else if(a==='expCSV')expCSV()});
+$('dDate').addEventListener('change',function(){renderDay();if(!editId)prefill()});
+['fQty','fPrice'].forEach(function(i){$(i).addEventListener('input',calc)});
+['fFrom','fTo'].forEach(function(i){$(i).addEventListener('change',autoQty)});
+$('fItem').addEventListener('change',function(){var d=S.defp[$('fItem').value];$('fPrice').value=d!=null?d:'';calc()});
+['rFrom','rTo','rBook'].forEach(function(i){$(i).addEventListener('change',renderRep)});
+$('imp').addEventListener('change',impJSON);
+init();
+</script>
+</body>
+</html>
