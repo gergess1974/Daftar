@@ -57,7 +57,7 @@ h3{margin:4px 0 2px;font-size:17px}
 .c3v{display:block;font-size:14px;color:#333;line-height:1.7}
 .c3v b{color:#7a5c00;font-size:15px}
 .hint{font-size:13px;color:#555;line-height:1.6;margin:6px 0}
-@media(min-width:560px){.statbox{grid-template-columns:repeat(3,1fr)}.srow{flex-direction:column;align-items:stretch;text-align:center}}
+@media(min-width:560px){.statbox{grid-template-columns:repeat(2,1fr)}.srow{flex-direction:column;align-items:stretch;text-align:center}}
 #printArea{display:none}
 @page{size:A4;margin:12mm}
 @media print{
@@ -467,20 +467,19 @@ function stNotes(D){var nt=[];
  if(!D.n)nt.push('لا توجد أنواع مطابقة لهذا النطاق.');
  return nt}
 function stTable(D){
- var h='<div class="tw"><table><tr><th>الصنف</th><th>عدد الأنواع</th><th>العدد</th><th>الإجمالي</th></tr>';
- D.rows.forEach(function(r){h+='<tr><td style="text-align:right">'+esc(r.item)+'</td><td>'+toAr(r.ent)+'</td><td>'+fmt(r.qty)+'</td><td>'+fmt(r.sum)+'</td></tr>'});
- h+='<tr class="t"><td>المجموع</td><td>'+toAr(D.tot.ent)+'</td><td>'+fmt(D.tot.qty)+'</td><td>'+fmt(D.tot.sum)+'</td></tr></table></div>';
+ var h='<div class="tw"><table><tr><th>الصنف</th><th>العدد</th><th>الإجمالي</th></tr>';
+ D.rows.forEach(function(r){h+='<tr><td style="text-align:right">'+esc(r.item)+'</td><td>'+fmt(r.qty)+'</td><td>'+fmt(r.sum)+'</td></tr>'});
+ h+='<tr class="t"><td>المجموع</td><td>'+fmt(D.tot.qty)+'</td><td>'+fmt(D.tot.sum)+'</td></tr></table></div>';
  return h}
 function stHtml(D){
  var h='<div class="stathead">'+esc(stRangeLabel(D.R))+'</div>';
  h+='<div class="statbox">'
   +'<div class="srow"><span>إجمالي النطاق</span><b>'+fmt(D.tot.sum)+'</b></div>'
-  +'<div class="srow"><span>عدد الأنواع</span><b>'+toAr(D.tot.ent)+'</b></div>'
   +'<div class="srow"><span>مجموع الأعداد</span><b>'+fmt(D.tot.qty)+'</b></div></div>';
  if(D.n)h+=stTable(D);
  h+='<div class="cat3"><h4>إحصاء خاص: بطاقات الطفل وبطاقات المرأة</h4>';
  CAT2.forEach(function(c){var o=D.cats[c.k];
-  h+='<div class="c3row"><span class="c3n">'+esc(c.t)+'</span><span class="c3v">العدد: <b>'+fmt(o.qty)+'</b>، الإجمالي: <b>'+fmt(o.sum)+'</b>، الأنواع: <b>'+toAr(o.ent)+'</b></span></div>'});
+  h+='<div class="c3row"><span class="c3n">'+esc(c.t)+'</span><span class="c3v">العدد: <b>'+fmt(o.qty)+'</b>، الإجمالي: <b>'+fmt(o.sum)+'</b></span></div>'});
  h+='</div>';
  var nt=stNotes(D);
  if(nt.length)h+='<p class="hint">'+nt.join('<br>')+'</p>';
@@ -489,15 +488,15 @@ function renderStats(){var D=stData();$('stOut').innerHTML=stHtml(D);return D}
 function printStats(){var D=stData(),h='<h2>إحصائيات دفتر المتنوع</h2>';
  h+='<p style="text-align:center;margin:0 0 8px"><b>'+esc(stRangeLabel(D.R))+'</b>'+(D.df?' | أول تاريخ: '+fmtD(D.df)+' | آخر تاريخ: '+fmtD(D.dt):'')+'</p>';
  if(D.n){
-  h+='<table><tr><th>الصنف</th><th>عدد الأنواع</th><th>العدد</th><th>الإجمالي</th></tr>';
-  D.rows.forEach(function(r){h+='<tr><td style="text-align:right">'+esc(r.item)+'</td><td>'+toAr(r.ent)+'</td><td>'+fmt(r.qty)+'</td><td>'+fmt(r.sum)+'</td></tr>'});
-  h+='<tr class="t"><td>المجموع</td><td>'+toAr(D.tot.ent)+'</td><td>'+fmt(D.tot.qty)+'</td><td>'+fmt(D.tot.sum)+'</td></tr></table>';
+  h+='<table><tr><th>الصنف</th><th>العدد</th><th>الإجمالي</th></tr>';
+  D.rows.forEach(function(r){h+='<tr><td style="text-align:right">'+esc(r.item)+'</td><td>'+fmt(r.qty)+'</td><td>'+fmt(r.sum)+'</td></tr>'});
+  h+='<tr class="t"><td>المجموع</td><td>'+fmt(D.tot.qty)+'</td><td>'+fmt(D.tot.sum)+'</td></tr></table>';
  }else h+='<p style="text-align:center">لا توجد أنواع مطابقة لهذا النطاق.</p>';
  h+='<h3>إحصاء خاص: بطاقات الطفل وبطاقات المرأة</h3>';
- h+='<table><tr><th>البند</th><th>العدد</th><th>الإجمالي</th><th>عدد الأنواع</th></tr>';
- CAT2.forEach(function(c){var o=D.cats[c.k];h+='<tr><td style="text-align:right">'+esc(c.t)+'</td><td>'+fmt(o.qty)+'</td><td>'+fmt(o.sum)+'</td><td>'+toAr(o.ent)+'</td></tr>'});
+ h+='<table><tr><th>البند</th><th>العدد</th><th>الإجمالي</th></tr>';
+ CAT2.forEach(function(c){var o=D.cats[c.k];h+='<tr><td style="text-align:right">'+esc(c.t)+'</td><td>'+fmt(o.qty)+'</td><td>'+fmt(o.sum)+'</td></tr>'});
  h+='</table>';
- h+='<h3>إجمالي النطاق: '+fmt(D.tot.sum)+' | عدد الأنواع: '+toAr(D.tot.ent)+' | مجموع الأعداد: '+fmt(D.tot.qty)+'</h3>';
+ h+='<h3>إجمالي النطاق: '+fmt(D.tot.sum)+' | مجموع الأعداد: '+fmt(D.tot.qty)+'</h3>';
  var nt=stNotes(D);
  if(nt.length)h+='<p style="font-size:10pt;color:#444;line-height:1.6">'+nt.join('<br>')+'</p>';
  doPrint(h)}
@@ -563,7 +562,6 @@ function insHtml(D){
  var h='<div class="stathead">'+esc(stRangeLabel(D.R))+'</div>';
  h+='<div class="statbox">'
   +'<div class="srow"><span>إجمالي التذاكر</span><b>'+fmt(D.tot.sum)+'</b></div>'
-  +'<div class="srow"><span>عدد الأنواع</span><b>'+toAr(D.tot.ent)+'</b></div>'
   +'<div class="srow"><span>عدد التذاكر</span><b>'+fmt(D.tot.qty)+'</b></div></div>';
  if(D.tot.ent)h+=insRows(D,false);
  var nt=insNotes(D);
@@ -577,7 +575,7 @@ function printInsStats(){var D=insData(),h='<h2>إحصاء تذاكر التأم
   D.list.forEach(function(e){h+='<tr><td>'+fmtD(e.date)+'</td><td>'+toAr(esc(e.from))+'</td><td>'+toAr(esc(e.to))+'</td><td>'+fmt(e.qty)+'</td><td>'+fmt(e.price)+'</td><td>'+fmt((+e.qty||0)*(+e.price||0))+'</td></tr>'});
   h+='<tr class="t"><td colspan="3">المجموع</td><td>'+fmt(D.tot.qty)+'</td><td></td><td>'+fmt(D.tot.sum)+'</td></tr></table>';
  }else h+='<p style="text-align:center">لا توجد تذاكر مطابقة لهذا النطاق.</p>';
- h+='<h3>إجمالي التذاكر: '+fmt(D.tot.sum)+' | عدد الأنواع: '+toAr(D.tot.ent)+' | عدد التذاكر: '+fmt(D.tot.qty)+'</h3>';
+ h+='<h3>إجمالي التذاكر: '+fmt(D.tot.sum)+' | عدد التذاكر: '+fmt(D.tot.qty)+'</h3>';
  var nt=insNotes(D);
  if(nt.length)h+='<p style="font-size:10pt;color:#444;line-height:1.6">'+nt.join('<br>')+'</p>';
  doPrint(h)}
