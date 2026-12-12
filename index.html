@@ -15,7 +15,7 @@ header{background:#1f4e79;color:#fff;padding:10px 14px;font-size:19px;font-weigh
 #tabs button{flex:1;padding:10px 2px;border:0;background:none;font:inherit;font-size:14px;color:#444}
 #tabs button.on{color:#1f4e79;font-weight:bold;border-top:3px solid #1f4e79;background:#e8eef5}
 main{padding:10px;max-width:760px;margin:auto}
-.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0003}
+.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0003;overflow-x:auto}
 label{display:block;margin:8px 0 2px;font-size:14px;color:#333}
 input,select{width:100%;padding:10px;font-size:18px;font-family:inherit;border:1px solid #888;border-radius:8px;background:#fff}
 input[readonly]{background:#eef}
@@ -40,6 +40,24 @@ tr.t td{font-weight:bold;background:#eef3f8}
 .ph{background:#fff2cc}
 h3{margin:4px 0 2px;font-size:17px}
 .tw{overflow-x:auto}
+#tabs button{font-size:12.5px;padding:9px 1px}
+.tkt th{white-space:nowrap;font-size:13px;padding:5px 2px}
+.tkt td{font-size:13px;padding:5px 2px}
+.tkt .btn.sm{padding:5px 6px;font-size:13px;margin:1px}
+.statcard{border:2px solid #1f4e79}
+.stathead{font-size:16px;font-weight:bold;color:#1f4e79;margin:10px 0 6px;text-align:center}
+.statbox{display:grid;grid-template-columns:1fr;gap:6px;margin:6px 0}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#eef3f8;border:1px solid #b9c9da;border-radius:8px;padding:8px 10px;font-size:15px}
+.srow b{font-size:19px;color:#1f4e79;white-space:nowrap}
+.cat3{background:#fff8e6;border:2px solid #c9a227;border-radius:10px;padding:10px;margin:10px 0}
+.cat3 h4{margin:0 0 6px;font-size:15px;color:#7a5c00;line-height:1.5}
+.c3row{padding:7px 0;border-top:1px dashed #d8c07a}
+.c3row:first-of-type{border-top:0}
+.c3n{display:block;font-weight:bold;font-size:15px;margin-bottom:2px}
+.c3v{display:block;font-size:14px;color:#333;line-height:1.7}
+.c3v b{color:#7a5c00;font-size:15px}
+.hint{font-size:13px;color:#555;line-height:1.6;margin:6px 0}
+@media(min-width:560px){.statbox{grid-template-columns:repeat(3,1fr)}.srow{flex-direction:column;align-items:stretch;text-align:center}}
 #printArea{display:none}
 @page{size:A4;margin:12mm}
 @media print{
@@ -102,6 +120,18 @@ h3{margin:4px 0 2px;font-size:17px}
 </section>
 
 <section id="v_rep" class="hide">
+ <div class="card statcard">
+  <h3>إحصائيات دفتر المتنوع (حسب نطاق الأرقام)</h3>
+  <p class="hint">اختر نطاق الأرقام المطلوب، ويمكن ترك إحدى الخانتين فارغة. الإحصاء يعتمد على أرقام الإيصالات لا على التاريخ.</p>
+  <div class="g2">
+   <div><label>من رقم</label><input id="stFrom" inputmode="numeric"></div>
+   <div><label>إلى رقم</label><input id="stTo" inputmode="numeric"></div>
+  </div>
+  <button class="btn sm s" data-act="stAll">كل الأرقام</button>
+  <button class="btn sm" data-act="stCalc">احسب الإحصائيات</button>
+  <div id="stOut"></div>
+  <button class="btn ok" data-act="printStats">طباعة الإحصائيات (A4)</button>
+ </div>
  <div class="card">
   <h3>تقرير لأي فترة</h3>
   <div class="g2">
@@ -118,6 +148,48 @@ h3{margin:4px 0 2px;font-size:17px}
   <label>الدفتر</label><select id="rBook"></select>
   <div id="repOut"></div>
   <button class="btn ok" data-act="printRep">طباعة التقرير (A4)</button>
+ </div>
+</section>
+
+<section id="v_ins" class="hide">
+ <div class="card statcard">
+  <h3>تذاكر التأمين الصحي (قسم مستقل)</h3>
+  <p class="hint">هذا القسم منفصل تمامًا عن الدفاتر الأربعة وعن دفتر المتنوع: له ترقيمه وإدخالاته وإحصاؤه.<br>التذاكر تُحصَّل على مدار الشهر وتُورَّد آخر الشهر، لذلك لا تدخل في إجمالي اليوم ولا في تقارير الدفاتر.</p>
+  <label>التاريخ</label>
+  <div class="nav"><button data-act="insPrev">‹</button><input type="date" id="iDate"><button data-act="insNext">›</button></div>
+  <div id="iDayName" style="margin-top:4px;color:#555"></div>
+  <h3 style="margin-top:12px">تذكرة جديدة</h3>
+  <div class="g2">
+   <div><label>من رقم</label><input id="iFrom" inputmode="numeric"></div>
+   <div><label>إلى رقم</label><input id="iTo" inputmode="numeric"></div>
+  </div>
+  <div class="g2">
+   <div><label>العدد</label><input id="iQty" inputmode="decimal"></div>
+   <div><label>× السعر</label><input id="iPrice" inputmode="decimal"></div>
+  </div>
+  <label>= الإجمالي</label><input id="iTotal" readonly>
+  <label>ملاحظات (اختياري)</label><input id="iNote">
+  <button class="btn" data-act="insSave" id="insBtn">حفظ التذكرة</button>
+  <button class="btn s" data-act="insClear">مسح الخانات</button>
+  <div id="iMsg" class="warn hide"></div>
+ </div>
+ <div class="card">
+  <h3>تذاكر هذا اليوم</h3>
+  <div>إجمالي اليوم: <span class="big" id="insDayTotal">٠</span></div>
+  <div id="insDayList"></div>
+  <button class="btn ok" data-act="printInsDay">طباعة تذاكر هذا اليوم (A4)</button>
+ </div>
+ <div class="card statcard">
+  <h3>إحصاء التذاكر (حسب نطاق الأرقام)</h3>
+  <div class="g2">
+   <div><label>من رقم</label><input id="isFrom" inputmode="numeric"></div>
+   <div><label>إلى رقم</label><input id="isTo" inputmode="numeric"></div>
+  </div>
+  <button class="btn sm s" data-act="insAll">كل الأرقام</button>
+  <button class="btn sm" data-act="insCalc">احسب الإحصاء</button>
+  <div id="insOut"></div>
+  <button class="btn ok" data-act="printInsStats">طباعة الإحصاء (A4)</button>
+  <button class="btn s" data-act="expCSVI">تصدير التذاكر إلى Excel (CSV)</button>
  </div>
 </section>
 
@@ -165,8 +237,9 @@ h3{margin:4px 0 2px;font-size:17px}
 <nav id="tabs">
  <button data-tab="day" class="on">اليوم</button>
  <button data-tab="rep">التقارير</button>
+ <button data-tab="ins">التذاكر</button>
  <button data-tab="set">الأصناف</button>
- <button data-tab="bk">النسخ الاحتياطي</button>
+ <button data-tab="bk">النسخ</button>
 </nav>
 <div id="printArea"></div>
 
@@ -174,7 +247,7 @@ h3{margin:4px 0 2px;font-size:17px}
 "use strict";
 var KEY='daftar2_v1', PREV='daftar2_prev', BKD='daftar2_lastbackup', IDB='daftar2';
 var BOOKS=['z','m','t','e'];
-var S={entries:[],trash:[],supplies:[],supTrash:[],items:[],defp:{},names:{z:'الدفتر الأول: دفتر الزواج',m:'الدفتر الثاني: دفتر متنوع',t:'الدفتر الثالث (اكتب العنوان من تبويب الأصناف)',e:'الدفتر الرابع: دفتر اقتصادي'},ph:{}};
+var S={entries:[],trash:[],supplies:[],supTrash:[],items:[],defp:{},names:{z:'الدفتر الأول: دفتر الزواج',m:'الدفتر الثاني: دفتر متنوع',t:'الدفتر الثالث (اكتب العنوان من تبويب الأصناف)',e:'الدفتر الرابع: دفتر اقتصادي'},ph:{},ins:[],insTrash:[],insDef:null};
 var curBook='z', editId=null;
 var AR='٠١٢٣٤٥٦٧٨٩', WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function $(i){return document.getElementById(i)}
@@ -197,7 +270,7 @@ function idbPut(json){try{var r=indexedDB.open(IDB,1);r.onupgradeneeded=function
 function idbGet(cb){try{var r=indexedDB.open(IDB,1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};r.onsuccess=function(){try{var q=r.result.transaction('k').objectStore('k').get('state');q.onsuccess=function(){cb(q.result)};q.onerror=function(){cb(null)}}catch(e){cb(null)}};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
 var saveOk=true;
 function persist(){var j=JSON.stringify(S);try{localStorage.setItem(KEY,j);saveOk=true}catch(e){saveOk=false}idbPut(j);$('sync').textContent=saveOk?'✓ محفوظ':'⚠ لم يُحفظ'}
-function adopt(o){S.entries=o.entries||[];S.trash=o.trash||[];S.supplies=o.supplies||[];S.supTrash=o.supTrash||[];S.items=o.items||S.items;S.defp=o.defp||{};S.names=Object.assign(S.names,o.names||{});S.ph=o.ph||{}}
+function adopt(o){S.entries=o.entries||[];S.trash=o.trash||[];S.supplies=o.supplies||[];S.supTrash=o.supTrash||[];S.items=o.items||S.items;S.defp=o.defp||{};S.names=Object.assign(S.names,o.names||{});S.ph=o.ph||{};S.ins=o.ins||[];S.insTrash=o.insTrash||[];S.insDef=(typeof o.insDef==='number')?o.insDef:null}
 function defaults(){S.items=['طباعة شهادات فحص الزواج','السونار','اختبار الحمل','أسنان','هيموجلوبين','أنيميا للكبار','بطاقة طفل','بطاقة امرأة','تحليل براز','تحليل بول'];S.ph={};S.ph.t=1}
 function init(){
  defaults();var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
@@ -338,12 +411,183 @@ function renderAlerts(){
  if(!saveOk)a+='<div class="warn err">تعذّر الحفظ على الجهاز! خذ نسخة احتياطية فورًا من تبويب النسخ الاحتياطي.</div>';
  if(S.entries.length&&(days==null||days>7))a+='<div class="warn">'+(days==null?'لم تأخذ نسخة احتياطية بعد.':'مرّ '+toAr(days)+' يومًا على آخر نسخة احتياطية.')+' <button class="btn sm" data-tab="bk" data-act="goBk">خذ نسخة الآن</button></div>';
  $('alerts').innerHTML=a}
-function renderAll(){renderDay();renderRep();renderBk();renderAlerts()}
-function tab(t){document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});['day','rep','set','bk'].forEach(function(x){$('v_'+x).classList.toggle('hide',x!==t)});if(t==='bk')renderBk();if(t==='rep')renderRep();window.scrollTo(0,0)}
+function renderAll(){renderDay();renderRep();renderStats();renderIns();renderBk();renderAlerts()}
+function tab(t){document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});['day','rep','ins','set','bk'].forEach(function(x){$('v_'+x).classList.toggle('hide',x!==t)});if(t==='bk')renderBk();if(t==='rep'){renderRep();renderStats()}if(t==='ins')renderIns();window.scrollTo(0,0)}
 /* print */
 function doPrint(h){$('printArea').innerHTML=h;if(window.Android&&Android.printPage){Android.printPage()}else window.print()}
 function printDay(){var d=$('dDate').value,r=tableDay(d,false),sr=tableSupDay(d,false);doPrint('<h2>كشف إيرادات يوم '+dayName(d)+' '+fmtD(d)+'</h2>'+(r.empty?'<p style="text-align:center">لا توجد إدخالات.</p>':r.html+'<h3>إجمالي اليوم (كل الدفاتر): '+fmt(r.sum)+'</h3>')+(sr.empty?'':sr.html+'<h3>إجمالي التوريد: '+fmt(sr.sum)+'</h3>'))}
 function printRep(){var R=repData();if(!R.f||R.f>R.t)return alert('اختر فترة صحيحة');doPrint('<h2>تقرير إيرادات</h2>'+repHtml(R))}
+/* ===== إحصائيات دفتر المتنوع: حسب نطاق أرقام الإيصالات ===== */
+var CAT2=[{k:'child',t:'بطاقات الطفل'},{k:'woman',t:'بطاقات المرأة'}];
+function normName(s){return String(s==null?'':s).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064Aa-zA-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function catKey(name){var n=normName(name);if(!n)return null;
+ if(/بطاق/.test(n)&&/(طفل|اطفال)/.test(n))return 'child';
+ if(/بطاق/.test(n)&&/(امرا|مرا|نساء|نسوان)/.test(n))return 'woman';
+ if(/تامين/.test(n)&&/صح/.test(n))return 'ins';
+ if(/^تذاكر تامين/.test(n))return 'ins';
+ return null}
+function ivl(e){var f=toEn(String(e.from==null?'':e.from)).trim(),t=toEn(String(e.to==null?'':e.to)).trim();
+ var a=/^\d+$/.test(f)?parseInt(f,10):null,z=/^\d+$/.test(t)?parseInt(t,10):null;
+ if(a==null&&z==null)return null;if(a==null)a=z;if(z==null)z=a;if(z<a){var x=a;a=z;z=x}return [a,z]}
+function stRange(fid,tid){var f=toEn($(fid).value).trim(),t=toEn($(tid).value).trim();
+ var a=/^\d+$/.test(f)?parseInt(f,10):null,z=/^\d+$/.test(t)?parseInt(t,10):null;
+ if(a!=null&&z!=null&&z<a){var x=a;a=z;z=x}
+ return {a:a,z:z}}
+function stRangeLabel(R){if(R.a==null&&R.z==null)return 'كل الأرقام';
+ if(R.a!=null&&R.z!=null)return 'من رقم '+toAr(R.a)+' إلى رقم '+toAr(R.z);
+ if(R.a!=null)return 'من رقم '+toAr(R.a)+' وما بعده';return 'حتى رقم '+toAr(R.z)}
+function stFilter(list,R){
+ var out=[],partial=0,noNum=0;
+ list.forEach(function(e){
+  if(R.a==null&&R.z==null){out.push(e);return}
+  var iv=ivl(e);
+  if(!iv){noNum++;return}
+  if((R.a!=null&&iv[1]<R.a)||(R.z!=null&&iv[0]>R.z))return;
+  if((R.a!=null&&iv[0]<R.a)||(R.z!=null&&iv[1]>R.z))partial++;
+  out.push(e)});
+ return {list:out,partial:partial,noNum:noNum}}
+function stData(){
+ var R=stRange('stFrom','stTo'),f=stFilter(S.entries.filter(function(e){return e.book==='m'}),R);
+ var items={},cats={},tot={ent:0,qty:0,sum:0},df=null,dt=null;
+ CAT2.forEach(function(c){cats[c.k]={ent:0,qty:0,sum:0}});
+ f.list.forEach(function(e){
+  var q=+e.qty||0,p=+e.price||0,s=q*p,k=e.item||'(بدون صنف)';
+  var o=items[k]||(items[k]={ent:0,qty:0,sum:0});o.ent++;o.qty+=q;o.sum+=s;
+  tot.ent++;tot.qty+=q;tot.sum+=s;
+  var ck=catKey(k);
+  if(ck&&cats[ck]){var c=cats[ck];c.ent++;c.qty+=q;c.sum+=s}
+  if(!df||e.date<df)df=e.date;if(!dt||e.date>dt)dt=e.date});
+ var order=S.items.filter(function(x){return items[x]}).concat(Object.keys(items).filter(function(x){return S.items.indexOf(x)<0}));
+ return {R:R,rows:order.map(function(k){return {item:k,ent:items[k].ent,qty:items[k].qty,sum:items[k].sum}}),
+  cats:cats,tot:tot,partial:f.partial,noNum:f.noNum,df:df,dt:dt,n:f.list.length}}
+function stNotes(D){var nt=[];
+ if(D.df)nt.push('أول تاريخ في النطاق: '+fmtD(D.df)+' وآخره: '+fmtD(D.dt));
+ if(D.partial)nt.push('أنواع تمتد أرقامها خارج النطاق وتُحسب كاملة: '+toAr(D.partial));
+ if(D.noNum)nt.push('أنواع بلا أرقام لم تدخل في الإحصاء: '+toAr(D.noNum));
+ if(!D.n)nt.push('لا توجد أنواع مطابقة لهذا النطاق.');
+ return nt}
+function stTable(D){
+ var h='<div class="tw"><table><tr><th>الصنف</th><th>عدد الأنواع</th><th>العدد</th><th>الإجمالي</th></tr>';
+ D.rows.forEach(function(r){h+='<tr><td style="text-align:right">'+esc(r.item)+'</td><td>'+toAr(r.ent)+'</td><td>'+fmt(r.qty)+'</td><td>'+fmt(r.sum)+'</td></tr>'});
+ h+='<tr class="t"><td>المجموع</td><td>'+toAr(D.tot.ent)+'</td><td>'+fmt(D.tot.qty)+'</td><td>'+fmt(D.tot.sum)+'</td></tr></table></div>';
+ return h}
+function stHtml(D){
+ var h='<div class="stathead">'+esc(stRangeLabel(D.R))+'</div>';
+ h+='<div class="statbox">'
+  +'<div class="srow"><span>إجمالي النطاق</span><b>'+fmt(D.tot.sum)+'</b></div>'
+  +'<div class="srow"><span>عدد الأنواع</span><b>'+toAr(D.tot.ent)+'</b></div>'
+  +'<div class="srow"><span>مجموع الأعداد</span><b>'+fmt(D.tot.qty)+'</b></div></div>';
+ if(D.n)h+=stTable(D);
+ h+='<div class="cat3"><h4>إحصاء خاص: بطاقات الطفل وبطاقات المرأة</h4>';
+ CAT2.forEach(function(c){var o=D.cats[c.k];
+  h+='<div class="c3row"><span class="c3n">'+esc(c.t)+'</span><span class="c3v">العدد: <b>'+fmt(o.qty)+'</b>، الإجمالي: <b>'+fmt(o.sum)+'</b>، الأنواع: <b>'+toAr(o.ent)+'</b></span></div>'});
+ h+='</div>';
+ var nt=stNotes(D);
+ if(nt.length)h+='<p class="hint">'+nt.join('<br>')+'</p>';
+ return h}
+function renderStats(){var D=stData();$('stOut').innerHTML=stHtml(D);return D}
+function printStats(){var D=stData(),h='<h2>إحصائيات دفتر المتنوع</h2>';
+ h+='<p style="text-align:center;margin:0 0 8px"><b>'+esc(stRangeLabel(D.R))+'</b>'+(D.df?' | أول تاريخ: '+fmtD(D.df)+' | آخر تاريخ: '+fmtD(D.dt):'')+'</p>';
+ if(D.n){
+  h+='<table><tr><th>الصنف</th><th>عدد الأنواع</th><th>العدد</th><th>الإجمالي</th></tr>';
+  D.rows.forEach(function(r){h+='<tr><td style="text-align:right">'+esc(r.item)+'</td><td>'+toAr(r.ent)+'</td><td>'+fmt(r.qty)+'</td><td>'+fmt(r.sum)+'</td></tr>'});
+  h+='<tr class="t"><td>المجموع</td><td>'+toAr(D.tot.ent)+'</td><td>'+fmt(D.tot.qty)+'</td><td>'+fmt(D.tot.sum)+'</td></tr></table>';
+ }else h+='<p style="text-align:center">لا توجد أنواع مطابقة لهذا النطاق.</p>';
+ h+='<h3>إحصاء خاص: بطاقات الطفل وبطاقات المرأة</h3>';
+ h+='<table><tr><th>البند</th><th>العدد</th><th>الإجمالي</th><th>عدد الأنواع</th></tr>';
+ CAT2.forEach(function(c){var o=D.cats[c.k];h+='<tr><td style="text-align:right">'+esc(c.t)+'</td><td>'+fmt(o.qty)+'</td><td>'+fmt(o.sum)+'</td><td>'+toAr(o.ent)+'</td></tr>'});
+ h+='</table>';
+ h+='<h3>إجمالي النطاق: '+fmt(D.tot.sum)+' | عدد الأنواع: '+toAr(D.tot.ent)+' | مجموع الأعداد: '+fmt(D.tot.qty)+'</h3>';
+ var nt=stNotes(D);
+ if(nt.length)h+='<p style="font-size:10pt;color:#444;line-height:1.6">'+nt.join('<br>')+'</p>';
+ doPrint(h)}
+
+/* ===== تذاكر التأمين الصحي: قسم مستقل تمامًا ===== */
+var insEditId=null;
+function insMsg(t,ok){var m=$('iMsg');m.textContent=t;m.className='warn'+(ok?' okm':'')}
+function insCalc(){var q=num($('iQty').value),p=num($('iPrice').value);$('iTotal').value=(q!=null&&p!=null)?fmt(q*p):''}
+function insAutoQty(){var f=toEn($('iFrom').value).trim(),t=toEn($('iTo').value).trim();
+ if(/^\d+$/.test(f)&&/^\d+$/.test(t)&&!$('iQty').value){var n=parseInt(t,10)-parseInt(f,10)+1;if(n>0){$('iQty').value=n;insCalc()}}}
+function insClear(){insEditId=null;$('insBtn').textContent='حفظ التذكرة';$('iFrom').value='';$('iTo').value='';$('iQty').value='';$('iPrice').value=(S.insDef!=null?S.insDef:'');$('iTotal').value='';$('iNote').value='';$('iMsg').className='warn hide'}
+function insSave(){
+ var date=$('iDate').value||todayS(),f=toEn($('iFrom').value).trim(),t=toEn($('iTo').value).trim(),q=num($('iQty').value),p=num($('iPrice').value);
+ if((f&&!/^\d+$/.test(f))||(t&&!/^\d+$/.test(t)))return insMsg('أرقام "من" و"إلى" يجب أن تكون أرقامًا فقط');
+ if(f&&t&&parseInt(t,10)<parseInt(f,10))return insMsg('رقم "إلى" أصغر من رقم "من"، راجعهما');
+ if(q==null||q<0)return insMsg('اكتب العدد بشكل صحيح');
+ if(p==null||p<0)return insMsg('اكتب السعر بشكل صحيح');
+ var e={id:insEditId||('i'+Date.now()+Math.floor(Math.random()*1000)),date:date,from:f,to:t,qty:q,price:p,note:$('iNote').value.trim()};
+ S.insDef=p;
+ if(insEditId)S.ins=S.ins.map(function(x){return x.id===insEditId?e:x});else S.ins.push(e);
+ var was=!!insEditId;insEditId=null;$('insBtn').textContent='حفظ التذكرة';persist();insClear();
+ insMsg(was?'تم تعديل التذكرة':'تم حفظ التذكرة',true);renderAll()}
+function insEdit(id){var e=S.ins.filter(function(x){return x.id===id})[0];if(!e)return;
+ insEditId=id;$('iDate').value=e.date;$('iFrom').value=e.from;$('iTo').value=e.to;$('iQty').value=e.qty;$('iPrice').value=e.price;$('iNote').value=e.note||'';
+ $('insBtn').textContent='حفظ التعديل';insCalc();tab('ins');window.scrollTo(0,0);renderAll()}
+function insDel(id){var e=S.ins.filter(function(x){return x.id===id})[0];if(!e)return;
+ if(!confirm('حذف هذه التذكرة؟ (تبقى في المحذوفات ويمكن استرجاعها)'))return;
+ S.ins=S.ins.filter(function(x){return x.id!==id});e.deletedAt=new Date().toISOString();S.insTrash.push(e);persist();renderAll()}
+function insRestore(id){var e=S.insTrash.filter(function(x){return x.id===id})[0];if(!e)return;
+ S.insTrash=S.insTrash.filter(function(x){return x.id!==id});delete e.deletedAt;S.ins.push(e);persist();renderAll()}
+function insTableDay(date,actions){
+ var l=S.ins.filter(function(e){return e.date===date}),s=0;
+ if(!l.length)return {html:'',sum:0,empty:true};
+ var h='<div class="tw"><table class="tkt"><tr><th>من</th><th>إلى</th><th>العدد</th><th>السعر</th><th>الإجمالي</th>'+(actions?'<th></th>':'')+'</tr>';
+ l.forEach(function(e,i){var v=(+e.qty||0)*(+e.price||0);s+=v;
+  h+='<tr><td>'+toAr(esc(e.from))+'</td><td>'+toAr(esc(e.to))+'</td><td>'+fmt(e.qty)+'</td><td>'+fmt(e.price)+'</td><td>'+fmt(v)+'</td>'+(actions?'<td><button class="btn sm" data-act="insEdit" data-id="'+e.id+'">تعديل</button><button class="btn sm d" data-act="insDel" data-id="'+e.id+'">حذف</button></td>':'')+'</tr>'});
+ h+='<tr class="t"><td colspan="4">إجمالي اليوم</td><td>'+fmt(s)+'</td>'+(actions?'<td></td>':'')+'</tr></table></div>';
+ return {html:h,sum:s,empty:false}}
+function renderIns(){if(!$('iDate').value)$('iDate').value=todayS();
+ if(!$('iPrice').value&&S.insDef!=null)$('iPrice').value=S.insDef;
+ var d=$('iDate').value;$('iDayName').textContent=dayName(d)+'  '+fmtD(d);
+ var r=insTableDay(d,true);$('insDayTotal').textContent=fmt(r.sum);
+ $('insDayList').innerHTML=r.empty?'<p>لا توجد تذاكر في هذا اليوم.</p>':r.html;
+ renderInsStats()}
+function insData(){
+ var R=stRange('isFrom','isTo'),f=stFilter(S.ins,R),tot={ent:0,qty:0,sum:0},df=null,dt=null;
+ var list=f.list.slice().sort(function(x,y){return x.date<y.date?-1:x.date>y.date?1:0});
+ list.forEach(function(e){var q=+e.qty||0,p=+e.price||0;tot.ent++;tot.qty+=q;tot.sum+=q*p;
+  if(!df||e.date<df)df=e.date;if(!dt||e.date>dt)dt=e.date});
+ return {R:R,list:list,tot:tot,partial:f.partial,noNum:f.noNum,df:df,dt:dt}}
+function insNotes(D){var nt=[];
+ if(D.df)nt.push('أول تذكرة في النطاق: '+fmtD(D.df)+' وآخرها: '+fmtD(D.dt));
+ if(D.partial)nt.push('تذاكر تمتد أرقامها خارج النطاق وتُحسب كاملة: '+toAr(D.partial));
+ if(D.noNum)nt.push('تذاكر بلا أرقام لم تدخل في الإحصاء: '+toAr(D.noNum));
+ if(!D.tot.ent)nt.push('لا توجد تذاكر مطابقة لهذا النطاق.');
+ return nt}
+function insRows(D,actions){
+ var h='<div class="tw"><table class="tkt"><tr><th>التاريخ</th><th>من</th><th>إلى</th><th>العدد</th><th>السعر</th><th>الإجمالي</th>'+(actions?'<th></th>':'')+'</tr>';
+ D.list.forEach(function(e){h+='<tr><td>'+fmtD(e.date)+'</td><td>'+toAr(esc(e.from))+'</td><td>'+toAr(esc(e.to))+'</td><td>'+fmt(e.qty)+'</td><td>'+fmt(e.price)+'</td><td>'+fmt((+e.qty||0)*(+e.price||0))+'</td>'+(actions?'<td><button class="btn sm" data-act="insEdit" data-id="'+e.id+'">تعديل</button><button class="btn sm d" data-act="insDel" data-id="'+e.id+'">حذف</button></td>':'')+'</tr>'});
+ h+='<tr class="t"><td colspan="3">المجموع</td><td>'+fmt(D.tot.qty)+'</td><td></td><td>'+fmt(D.tot.sum)+'</td>'+(actions?'<td></td>':'')+'</tr></table></div>';
+ return h}
+function insHtml(D){
+ var h='<div class="stathead">'+esc(stRangeLabel(D.R))+'</div>';
+ h+='<div class="statbox">'
+  +'<div class="srow"><span>إجمالي التذاكر</span><b>'+fmt(D.tot.sum)+'</b></div>'
+  +'<div class="srow"><span>عدد الأنواع</span><b>'+toAr(D.tot.ent)+'</b></div>'
+  +'<div class="srow"><span>عدد التذاكر</span><b>'+fmt(D.tot.qty)+'</b></div></div>';
+ if(D.tot.ent)h+=insRows(D,false);
+ var nt=insNotes(D);
+ if(nt.length)h+='<p class="hint">'+nt.join('<br>')+'</p>';
+ return h}
+function renderInsStats(){$('insOut').innerHTML=insHtml(insData())}
+function printInsStats(){var D=insData(),h='<h2>إحصاء تذاكر التأمين الصحي</h2>';
+ h+='<p style="text-align:center;margin:0 0 8px"><b>'+esc(stRangeLabel(D.R))+'</b>'+(D.df?' | أول تذكرة: '+fmtD(D.df)+' | آخر تذكرة: '+fmtD(D.dt):'')+'</p>';
+ if(D.tot.ent){
+  h+='<table><tr><th>التاريخ</th><th>من</th><th>إلى</th><th>العدد</th><th>السعر</th><th>الإجمالي</th></tr>';
+  D.list.forEach(function(e){h+='<tr><td>'+fmtD(e.date)+'</td><td>'+toAr(esc(e.from))+'</td><td>'+toAr(esc(e.to))+'</td><td>'+fmt(e.qty)+'</td><td>'+fmt(e.price)+'</td><td>'+fmt((+e.qty||0)*(+e.price||0))+'</td></tr>'});
+  h+='<tr class="t"><td colspan="3">المجموع</td><td>'+fmt(D.tot.qty)+'</td><td></td><td>'+fmt(D.tot.sum)+'</td></tr></table>';
+ }else h+='<p style="text-align:center">لا توجد تذاكر مطابقة لهذا النطاق.</p>';
+ h+='<h3>إجمالي التذاكر: '+fmt(D.tot.sum)+' | عدد الأنواع: '+toAr(D.tot.ent)+' | عدد التذاكر: '+fmt(D.tot.qty)+'</h3>';
+ var nt=insNotes(D);
+ if(nt.length)h+='<p style="font-size:10pt;color:#444;line-height:1.6">'+nt.join('<br>')+'</p>';
+ doPrint(h)}
+function expCSVI(){var L=['التاريخ,اليوم,من رقم,إلى رقم,العدد,السعر,الإجمالي,ملاحظات'];
+ S.ins.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0}).forEach(function(e){
+  L.push([e.date,dayName(e.date),e.from,e.to,e.qty,e.price,(+e.qty||0)*(+e.price||0),e.note].map(function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'}).join(','))});
+ download('تذاكر-التأمين-الصحي-'+todayS()+'.csv','\ufeff'+L.join('\r\n'),'text/csv;charset=utf-8')}
+function printInsDay(){var d=$('iDate').value||todayS(),r=insTableDay(d,false);
+ doPrint('<h2>تذاكر التأمين الصحي '+dayName(d)+' '+fmtD(d)+'</h2>'+(r.empty?'<p style="text-align:center">لا توجد تذاكر في هذا اليوم.</p>':r.html))}
+
 /* backup */
 function download(name,text,type){if(window.Android&&Android.saveFile){Android.saveFile(name,text);return}var b=new Blob([text],{type:type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a)},800)}
 function expJSON(){download('نسخة-دفتر-الإيرادات-'+todayS()+'.json',JSON.stringify({app:'daftar2',v:1,exported:new Date().toISOString(),data:S}),'application/json');localStorage.setItem(BKD,todayS());renderAll()}
@@ -365,12 +609,25 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('[data-ac
  else if(a==='edit')edit(t.dataset.id);else if(a==='del')del(t.dataset.id);else if(a==='restore')restore(t.dataset.id);
  else if(a==='saveSup')supSave();else if(a==='clearSup')supClear();else if(a==='editSup')supEdit(t.dataset.id);else if(a==='delSup')supDel(t.dataset.id);else if(a==='restoreSup')supRestore(t.dataset.id);
  else if(a==='printDay')printDay();else if(a==='printRep')printRep();else if(a==='qr')qr(t.dataset.q);
+ else if(a==='stCalc')renderStats();else if(a==='stAll'){$('stFrom').value='';$('stTo').value='';renderStats()}
+ else if(a==='printStats')printStats();
+ else if(a==='insSave')insSave();else if(a==='insClear')insClear();
+ else if(a==='insEdit')insEdit(t.dataset.id);else if(a==='insDel')insDel(t.dataset.id);else if(a==='insRestore')insRestore(t.dataset.id);
+ else if(a==='insPrev'){$('iDate').value=addDays($('iDate').value||todayS(),-1);renderIns()}
+ else if(a==='insNext'){$('iDate').value=addDays($('iDate').value||todayS(),1);renderIns()}
+ else if(a==='insCalc')renderInsStats();else if(a==='insAll'){$('isFrom').value='';$('isTo').value='';renderInsStats()}
+ else if(a==='printInsStats')printInsStats();else if(a==='printInsDay')printInsDay();else if(a==='expCSVI')expCSVI();
  else if(a==='saveSettings')saveSettings();else if(a==='addItem')addItemRow();else if(a==='expJSON')expJSON();else if(a==='expCSV')expCSV();else if(a==='expCSVS')expCSVS()});
 $('dDate').addEventListener('change',function(){renderDay();if(!editId)prefill()});
 ['fQty','fPrice'].forEach(function(i){$(i).addEventListener('input',calc)});
 ['fFrom','fTo'].forEach(function(i){$(i).addEventListener('change',autoQty)});
 $('fItem').addEventListener('change',function(){var d=S.defp[$('fItem').value];$('fPrice').value=d!=null?d:'';calc()});
 ['rFrom','rTo','rBook'].forEach(function(i){$(i).addEventListener('change',renderRep)});
+['stFrom','stTo'].forEach(function(i){$(i).addEventListener('input',renderStats)});
+['isFrom','isTo'].forEach(function(i){$(i).addEventListener('input',renderInsStats)});
+['iQty','iPrice'].forEach(function(i){$(i).addEventListener('input',insCalc)});
+['iFrom','iTo'].forEach(function(i){$(i).addEventListener('change',insAutoQty)});
+$('iDate').addEventListener('change',renderIns);
 $('imp').addEventListener('change',impJSON);
 init();
 </script>
