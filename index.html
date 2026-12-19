@@ -281,8 +281,14 @@ function init(){
 function start(){
  $('dDate').value=todayS();var d=new Date();$('rFrom').value=iso(new Date(d.getFullYear(),d.getMonth(),1));$('rTo').value=todayS();
  buildSeg();buildSel();buildSettings();prefill();renderAll();
- if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(function(p){$('persistInfo').textContent=p?'تخزين دائم: مفعّل':'تخزين دائم: غير مضمون، فاعتمد على النسخ الاحتياطية'})}
- if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}}
+ if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(function(p){$('persistInfo').textContent=p?'تخزين دائم: مفعّل (لن يمسحه الهاتف عند ضيق المساحة)':'تخزين دائم: غير مضمون — اعتمد على النسخ الاحتياطية'}).catch(function(){})}
+ setupOffline();}
+/* ===== العمل بدون إنترنت: فحص النسخة المحفوظة وتجهيزها ===== */
+function offlineBox(){var el=document.getElementById('offlineInfo');if(el)return el;var p=document.getElementById('bkInfo')||$('persistInfo');if(!p)return null;el=document.createElement('div');el.id='offlineInfo';el.style.cssText='font-size:14px;margin-top:8px;line-height:1.7';p.parentNode.insertBefore(el,p.nextSibling);return el}
+function offlineCached(){if(!window.caches||!caches.keys)return Promise.resolve(false);return caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('daftar-')===0}).map(function(k){return caches.open(k).then(function(c){return c.match('index.html')})}))}).then(function(rs){return rs.some(function(r){return !!r})}).catch(function(){return false})}
+function offlineStatus(){var el=offlineBox();if(!el)return;offlineCached().then(function(ok){el.innerHTML=(ok?'النسخة بدون إنترنت: جاهزة':'النسخة بدون إنترنت: غير جاهزة — اتصل بالإنترنت وافتح التطبيق مرة واحدة ثم اضغط الزر')+'<br><button class="btn sm" data-act="warmOffline" style="margin-top:6px">تجهيز النسخة بدون إنترنت</button>'}).catch(function(){})}
+function warmOffline(){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.register('sw.js').then(function(reg){return navigator.serviceWorker.ready.then(function(){return reg})}).then(function(reg){try{if(reg.active)reg.active.postMessage({type:'warm'})}catch(e){}}).then(function(){setTimeout(offlineStatus,1800)}).catch(function(){})}
+function setupOffline(){if(!('serviceWorker' in navigator)||!/^https?:/.test(location.protocol))return;warmOffline();window.addEventListener('online',function(){setTimeout(warmOffline,600)});offlineStatus()}
 /* UI building */
 function buildSeg(){$('bookSeg').innerHTML=BOOKS.map(function(b){return '<button data-act="book" data-b="'+b+'" class="'+(b===curBook?'on':'')+'">'+({z:'الزواج',m:'المتنوع',t:'الثالث',e:'اقتصادي'})[b]+'</button>'}).join('');
  $('itemWrap').classList.toggle('hide',curBook!=='m')}
@@ -616,7 +622,7 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('[data-ac
  else if(a==='insNext'){$('iDate').value=addDays($('iDate').value||todayS(),1);renderIns()}
  else if(a==='insCalc')renderInsStats();else if(a==='insAll'){$('isFrom').value='';$('isTo').value='';renderInsStats()}
  else if(a==='printInsStats')printInsStats();else if(a==='printInsDay')printInsDay();else if(a==='expCSVI')expCSVI();
- else if(a==='saveSettings')saveSettings();else if(a==='addItem')addItemRow();else if(a==='expJSON')expJSON();else if(a==='expCSV')expCSV();else if(a==='expCSVS')expCSVS()});
+ else if(a==='warmOffline')warmOffline();else if(a==='saveSettings')saveSettings();else if(a==='addItem')addItemRow();else if(a==='expJSON')expJSON();else if(a==='expCSV')expCSV();else if(a==='expCSVS')expCSVS()});
 $('dDate').addEventListener('change',function(){renderDay();if(!editId)prefill()});
 ['fQty','fPrice'].forEach(function(i){$(i).addEventListener('input',calc)});
 ['fFrom','fTo'].forEach(function(i){$(i).addEventListener('change',autoQty)});
